@@ -2,11 +2,12 @@
 //! `keyword bind`/`keyword unbind` over the compositor IPC socket, with
 //! truthful conflict detection against `j/binds`.
 //!
-//! The service upholds the DESIGN.md contract for the shortcuts card: a
-//! chord needs at least one modifier, a conflict is reported with its
-//! owner's name, and the previously working binding stays bound until a
-//! valid one replaces it (new binds are added before old ones are removed,
-//! and a partial failure rolls back the additions).
+//! The service upholds the shortcuts-card contract: a conflict is
+//! reported with its owner's name, and the previously working binding
+//! stays bound until a valid one replaces it (new binds are added before
+//! old ones are removed, and a partial failure rolls back the additions).
+//! Modifier-less chords are allowed — the recorder UI warns and asks for
+//! confirmation before applying one, since a bare key is grabbed globally.
 
 use std::fmt;
 use std::io::{Read, Write};
@@ -14,10 +15,9 @@ use std::os::unix::net::UnixStream;
 
 use peck_core::{ShortcutBinding, Shortcuts};
 
-/// Errors from the shortcut service. The two states drawn in DESIGN.md's
-/// shortcuts card map to exactly [`ShortcutError::Conflict`] (red,
-/// rejected) and [`ShortcutError::MissingModifier`] (amber, incomplete);
-/// their `Display` output is the card copy, verbatim.
+/// Errors from the shortcut service. The red conflict row in the
+/// shortcuts card is exactly [`ShortcutError::Conflict`]; its `Display`
+/// output is the card copy, verbatim.
 #[derive(Debug, thiserror::Error)]
 pub enum ShortcutError {
     /// DESIGN.md, red conflict row.
@@ -25,9 +25,6 @@ pub enum ShortcutError {
         "`{chord}` is already bound in Hyprland (`{owner}`). Record another combo, or keep the previous one."
     )]
     Conflict { chord: String, owner: String },
-    /// DESIGN.md, amber incomplete row.
-    #[error("Needs at least one modifier — `{key}` alone would fire while typing.")]
-    MissingModifier { key: String },
     #[error("cannot parse shortcut {input:?}")]
     InvalidChord { input: String },
     #[error("Hyprland IPC unavailable: {0}")]
@@ -87,9 +84,8 @@ pub struct Chord {
 
 impl Chord {
     /// Parses a chord from its display form (`Super + Shift + C`, any
-    /// casing, any modifier order). Succeeds for bare keys — modifier
-    /// validation is a separate, apply-time concern so the recorder can
-    /// distinguish "unparseable" from "incomplete".
+    /// casing, any modifier order). Bare keys parse and bind; the
+    /// recorder warns about them before applying (see [`Chord::is_bare`]).
     pub fn parse(input: &str) -> Result<Self, ShortcutError> {
         let mut mods = Mods::default();
         let mut key: Option<String> = None;
@@ -122,15 +118,10 @@ impl Chord {
         }
     }
 
-    /// Errors with the amber-row copy unless at least one modifier is held.
-    pub fn require_modifier(&self) -> Result<(), ShortcutError> {
-        if self.mods.any() {
-            Ok(())
-        } else {
-            Err(ShortcutError::MissingModifier {
-                key: self.key.clone(),
-            })
-        }
+    /// True when the chord has no modifier — bindable, but it grabs the
+    /// key globally, so the recorder warns before applying one.
+    pub fn is_bare(&self) -> bool {
+        !self.mods.any()
     }
 }
 
@@ -304,9 +295,6 @@ impl<H: BindHost> ShortcutService<H> {
                 (Chord::parse(stop)?, self.commands.stop.clone()),
             ],
         };
-        for (chord, _) in &pairs {
-            chord.require_modifier()?;
-        }
         if pairs.len() == 2 && pairs[0].0 == pairs[1].0 {
             return Err(ShortcutError::Conflict {
                 chord: pairs[1].0.to_string(),
@@ -561,14 +549,29 @@ mod tests {
     }
 
     #[test]
-    fn bare_key_maps_to_the_amber_incomplete_row_exactly() {
-        let mut service = ShortcutService::new(MockHost::default(), commands());
-        let error = service.apply_binding(&toggle("C")).unwrap_err();
-        assert!(matches!(error, ShortcutError::MissingModifier { .. }));
+    fn bare_keys_bind_and_classify_as_bare() {
+        let host = MockHost::default();
+        let mut service = ShortcutService::new(host.clone(), commands());
+        service.apply_binding(&toggle("F8")).unwrap();
         assert_eq!(
-            error.to_string(),
-            "Needs at least one modifier — `C` alone would fire while typing."
+            host.bound_keys(),
+            vec![(0, "F8".to_owned(), "busctl-toggle".to_owned())]
         );
+        assert!(Chord::parse("F8").unwrap().is_bare());
+        assert!(!Chord::parse("Super + F8").unwrap().is_bare());
+    }
+
+    #[test]
+    fn bare_keys_still_get_conflict_detection() {
+        let host = MockHost::with_existing(vec![HostBind {
+            modmask: 0,
+            key: "F8".to_owned(),
+            dispatcher: "exec".to_owned(),
+            arg: "something-else".to_owned(),
+        }]);
+        let mut service = ShortcutService::new(host, commands());
+        let error = service.apply_binding(&toggle("F8")).unwrap_err();
+        assert!(matches!(error, ShortcutError::Conflict { .. }));
     }
 
     #[test]

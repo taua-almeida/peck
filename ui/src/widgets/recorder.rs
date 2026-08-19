@@ -6,6 +6,10 @@
 //! The widget never unbinds anything itself: a captured chord is handed to
 //! `on_apply`, and only a successful apply replaces the current chord, so
 //! the previously working binding stays active through every failure.
+//!
+//! Modifier-less captures are allowed but not applied silently: the amber
+//! row warns what a bare key costs (it is grabbed from every application)
+//! and asks for confirmation before binding.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -33,9 +37,11 @@ struct State {
     error_row: gtk::Box,
     error_icon: gtk::Label,
     error_text: gtk::Label,
+    use_anyway_button: gtk::Button,
     revert_button: gtk::Button,
     again_button: gtk::Button,
     current: RefCell<Option<Chord>>,
+    pending: RefCell<Option<Chord>>,
     capturing: Cell<bool>,
     on_apply: RefCell<Option<ApplyFn>>,
 }
@@ -105,10 +111,14 @@ impl Recorder {
         error_top.append(&error_icon);
         error_top.append(&error_text);
         let error_actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let use_anyway_button = gtk::Button::with_label("Use anyway");
+        use_anyway_button.add_css_class("secondary");
+        use_anyway_button.set_visible(false);
         let revert_button = gtk::Button::new();
         revert_button.add_css_class("secondary");
         let again_button = gtk::Button::with_label("Record again");
         again_button.add_css_class("secondary");
+        error_actions.append(&use_anyway_button);
         error_actions.append(&revert_button);
         error_actions.append(&again_button);
         error_row.append(&error_top);
@@ -128,9 +138,11 @@ impl Recorder {
                 error_row,
                 error_icon,
                 error_text,
+                use_anyway_button,
                 revert_button,
                 again_button,
                 current: RefCell::new(None),
+                pending: RefCell::new(None),
                 capturing: Cell::new(false),
                 on_apply: RefCell::new(None),
             }),
@@ -208,6 +220,17 @@ impl Recorder {
         self.inner.field.add_controller(keys);
 
         let state = Rc::downgrade(&self.inner);
+        self.inner.use_anyway_button.connect_clicked(move |_| {
+            if let Some(state) = state.upgrade() {
+                let recorder = Recorder { inner: state };
+                let pending = recorder.inner.pending.borrow_mut().take();
+                if let Some(chord) = pending {
+                    recorder.apply_chord(&chord);
+                }
+            }
+        });
+
+        let state = Rc::downgrade(&self.inner);
         self.inner.revert_button.connect_clicked(move |_| {
             if let Some(state) = state.upgrade() {
                 let recorder = Recorder { inner: state };
@@ -254,13 +277,22 @@ impl Recorder {
 
     fn finish_capture(&self, chord: &Chord) {
         self.stop_capture();
-        let validation = chord.require_modifier();
-        let applied = match validation {
-            Ok(()) => match self.inner.on_apply.borrow().as_ref() {
-                Some(apply) => apply(chord),
-                None => Ok(()),
-            },
-            Err(error) => Err(error),
+        if chord.is_bare() {
+            // Allowed, but never applied silently: the previous binding
+            // stays live until the warning is confirmed.
+            *self.inner.pending.borrow_mut() = Some(chord.clone());
+            self.render_rejected_chips(chord);
+            self.show_warning(chord);
+            return;
+        }
+        self.apply_chord(chord);
+    }
+
+    /// Runs `on_apply`; success adopts the chord, a conflict shows red.
+    fn apply_chord(&self, chord: &Chord) {
+        let applied = match self.inner.on_apply.borrow().as_ref() {
+            Some(apply) => apply(chord),
+            None => Ok(()),
         };
         match applied {
             Ok(()) => {
@@ -276,25 +308,28 @@ impl Recorder {
         }
     }
 
+    /// The amber, non-blocking warning for a modifier-less capture.
+    fn show_warning(&self, chord: &Chord) {
+        self.present_row("incomplete", "warn", &bare_key_warning(chord));
+        self.inner.use_anyway_button.set_visible(true);
+    }
+
     fn show_error(&self, error: &ShortcutError) {
-        let class = match error {
-            ShortcutError::MissingModifier { .. } => "incomplete",
-            _ => "conflict",
-        };
-        let row_class = match error {
-            ShortcutError::MissingModifier { .. } => "warn",
-            _ => "danger",
-        };
+        self.present_row("conflict", "danger", &error.to_string());
+    }
+
+    fn present_row(&self, field_class: &str, row_class: &str, text: &str) {
         for c in ["conflict", "incomplete"] {
             self.inner.field.remove_css_class(c);
         }
         for c in ["danger", "warn"] {
             self.inner.error_row.remove_css_class(c);
         }
-        self.inner.field.add_css_class(class);
+        self.inner.field.add_css_class(field_class);
         self.inner.error_row.add_css_class(row_class);
-        self.inner.error_text.set_text(&error.to_string());
+        self.inner.error_text.set_text(text);
         self.inner.error_icon.set_text("!");
+        self.inner.use_anyway_button.set_visible(false);
         match self.current() {
             Some(previous) => {
                 self.inner
@@ -312,6 +347,8 @@ impl Recorder {
             self.inner.field.remove_css_class(c);
         }
         self.inner.error_row.set_visible(false);
+        self.inner.use_anyway_button.set_visible(false);
+        *self.inner.pending.borrow_mut() = None;
     }
 
     /// Chips for the current working chord.
@@ -362,6 +399,48 @@ fn fill_chips(container: &gtk::Box, chord: &Chord) {
     }
 }
 
+/// The amber warning for a modifier-less capture. Keys hit during normal
+/// typing get the sharper copy; everything else (F-keys, navigation keys)
+/// gets the global-grab copy.
+fn bare_key_warning(chord: &Chord) -> String {
+    if is_typing_key(&chord.key) {
+        format!(
+            "`{0}` alone fires while typing — every `{0}` in any app will start or stop peck.",
+            chord.key
+        )
+    } else {
+        format!(
+            "`{0}` alone works, but other apps lose `{0}` entirely while peck runs.",
+            chord.key
+        )
+    }
+}
+
+/// Keys produced by ordinary text entry. Single characters cover letters,
+/// digits and shifted symbols; the list covers punctuation and whitespace
+/// keys whose names are words.
+fn is_typing_key(key: &str) -> bool {
+    key.chars().count() == 1
+        || matches!(
+            key,
+            "Space"
+                | "Tab"
+                | "Return"
+                | "Backspace"
+                | "Comma"
+                | "Period"
+                | "Slash"
+                | "Semicolon"
+                | "Apostrophe"
+                | "Minus"
+                | "Equal"
+                | "Grave"
+                | "Bracketleft"
+                | "Bracketright"
+                | "Backslash"
+        )
+}
+
 /// True for keyvals that are themselves modifiers (Shift_L … Hyper_R).
 fn is_modifier_key(keyval: gtk::gdk::Key) -> bool {
     let raw: u32 = keyval.into_glib();
@@ -397,4 +476,32 @@ fn chord_from_event(keyval: gtk::gdk::Key, modifiers: gtk::gdk::ModifierType) ->
         name.to_string()
     };
     Chord::parse(&display).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn typing_keys_get_the_fires_while_typing_warning() {
+        let chord = Chord::parse("C").unwrap();
+        assert_eq!(
+            bare_key_warning(&chord),
+            "`C` alone fires while typing — every `C` in any app will start or stop peck."
+        );
+        assert!(is_typing_key("C"));
+        assert!(is_typing_key("7"));
+        assert!(is_typing_key("Space"));
+    }
+
+    #[test]
+    fn non_typing_keys_get_the_global_grab_warning() {
+        let chord = Chord::parse("F8").unwrap();
+        assert_eq!(
+            bare_key_warning(&chord),
+            "`F8` alone works, but other apps lose `F8` entirely while peck runs."
+        );
+        assert!(!is_typing_key("F8"));
+        assert!(!is_typing_key("Home"));
+    }
 }
