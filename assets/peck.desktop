@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=peck
+GenericName=Autoclicker
+Comment=Personal autoclicker for Wayland
+Exec=peck
+Icon=peck
+Terminal=false
+Categories=Utility;
+Keywords=autoclick;autoclicker;mouse;click;
+StartupNotify=false

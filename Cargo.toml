@@ -1,0 +1,9 @@
+# peck workspace — see AGENTS.md and PLAN.md.
+
+[workspace]
+resolver = "3"
+members = ["core", "backend", "ui"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"

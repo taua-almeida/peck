@@ -1,0 +1,9 @@
+[package]
+name = "peck-core"
+description = "peck domain types: units, configuration, and the traits backend implements"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+thiserror = "2"
+toml = "0.9"

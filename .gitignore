@@ -1,0 +1,10 @@
+/target
+
+# local orchestration artifacts, not part of the published repo
+/PLAN.md
+/DESIGN.md
+/BRIEFS.md
+/PROGRESS.md
+/RUN.md
+/briefs/
+/scripts/

@@ -1,0 +1,19 @@
+[package]
+name = "peck-ui"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "peck_ui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "peck"
+path = "src/main.rs"
+
+[dependencies]
+async-channel = "2"
+gtk4 = { version = "0.11", features = ["v4_12"] }
+ksni = { version = "0.3.6", default-features = false, features = ["blocking", "async-io"] }
+peck-backend = { version = "0.1.0", path = "../backend" }
+peck-core = { path = "../core" }
