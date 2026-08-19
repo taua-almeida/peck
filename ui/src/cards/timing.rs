@@ -1,7 +1,7 @@
-//! Card 2 — Timing (node N10): interval + unit, live clicks/sec readout,
+//! The Timing card: interval + unit, live clicks/sec readout,
 //! and the run limit, in both Repeat and Hold layouts. Switching to Hold
 //! removes the interval rows (never disables them); interval and duration
-//! persist independently across the switch. Copy is DESIGN.md-exact.
+//! persist independently across the switch.
 
 use std::cell::Cell;
 use std::rc::Rc;

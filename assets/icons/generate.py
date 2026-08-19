@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generates peck's icon set (node N7).
+"""Generates peck's icon set.
 
 One silhouette everywhere: a solid mouse pointer whose tip sits at the
 common centre of two click-ripple rings. Small sizes re-thicken strokes
-and collapse the rings (DESIGN.md, Icon) instead of scaling the 64 px
+and collapse the rings instead of scaling the 64 px
 drawing down.
 
 Writes SVG sources next to this script and renders hicolor PNGs with

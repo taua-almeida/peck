@@ -1,4 +1,4 @@
-//! Adversarial release tests (node N14): actively try to leave a button
+//! Adversarial release tests: actively try to leave a button
 //! pressed through the engine's public API, with a hostile mock backend.
 
 use std::sync::atomic::{AtomicUsize, Ordering};

@@ -1,5 +1,5 @@
 //! Loading and saving [`Config`] as TOML at
-//! `$XDG_CONFIG_HOME/peck/config.toml` (node N6).
+//! `$XDG_CONFIG_HOME/peck/config.toml`.
 //!
 //! Reading never fails: a missing, unreadable, or malformed file — or any
 //! individual key of the wrong shape — falls back to defaults, key by key.
@@ -109,7 +109,7 @@ fn config_from_table(table: &Table) -> Config {
         .map(Interval::from_millis)
         .unwrap_or(defaults.interval);
     // The duration persists independently of whether a limit is active
-    // (DESIGN.md: interval and duration are independent settings).
+    // (interval and duration are deliberately independent settings).
     let duration = ms_key(table, "duration_ms")
         .map(Duration::from_millis)
         .unwrap_or_else(|| Duration::from_millis(150_000));

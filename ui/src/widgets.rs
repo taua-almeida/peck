@@ -1,3 +1,3 @@
-//! Reusable widgets (node N11+).
+//! Reusable widgets.
 
 pub mod recorder;

@@ -1,8 +1,8 @@
 //! Pointer emission and global shortcuts for peck.
 //!
-//! `engine` implements [`peck_core::Clicker`] (node N4); `shortcuts`
-//! implements [`peck_core::Shortcuts`] (node N5). The tier-2 spikes under
-//! `examples/` are throwaway by design.
+//! `engine` implements [`peck_core::Clicker`]; `shortcuts` implements
+//! [`peck_core::Shortcuts`]. The exploration spikes under `examples/`
+//! are throwaway by design.
 
 pub mod engine;
 pub mod guardian;

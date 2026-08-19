@@ -1,10 +1,10 @@
-//! WCAG AA contrast audit (node N14) over the token pairs style.css
-//! actually combines. Values are the hex tokens from DESIGN.md /
-//! style.css; if either changes, this audit notices.
+//! WCAG AA contrast audit over the token pairs style.css actually
+//! combines. Values are the hex tokens from style.css; if they change,
+//! this audit notices.
 //!
-//! Known, reported exception: `fg-faint` on the dark surfaces sits at
-//! ~3.1:1 — DESIGN.md mandates it for secondary hints, which passes only
-//! the large-text AA bar. The assertion pins it above 3.0 so any further
+//! Known exception: `fg-faint` on the dark surfaces sits at ~3.1:1 —
+//! the design uses it for secondary hints, which passes only the
+//! large-text AA bar. The assertion pins it above 3.0 so any further
 //! regression still fails loudly.
 
 fn luminance(hex: &str) -> f64 {
@@ -71,8 +71,8 @@ fn focus_ring_and_state_colours_meet_non_text_aa() {
 
 #[test]
 fn reported_fg_faint_exception_stays_within_large_text_aa() {
-    // DESIGN.md assigns fg-faint to secondary hints; 4.5 would need a
-    // design change (reported in PROGRESS.md). Pin the floor at 3.0.
+    // fg-faint is the designed secondary-hint colour; 4.5 would need a
+    // design change. Pin the floor at 3.0.
     let r = ratio("#5f686f", CARD);
     assert!((3.0..4.5).contains(&r), "fg-faint on card moved: {r:.2}");
 }

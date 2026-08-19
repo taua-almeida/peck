@@ -1,9 +1,9 @@
-/* peck — the single CSS provider (node N8).
+/* peck — the single CSS provider.
  *
  * Every colour, radius, size and motion token in the app lives here and
- * nowhere else. Later nodes style themselves with the classes below and
- * never load another provider (AGENTS.md, R3). Percent-alpha colours from
- * DESIGN.md are precomputed rgba() of the base tokens.
+ * nowhere else. Widgets style themselves with the classes below and
+ * never load another provider. Percent-alpha colours are precomputed
+ * rgba() of the base tokens.
  */
 
 :root {
@@ -125,7 +125,7 @@ menubutton.overflow-button > button:hover {
   100% { opacity: 1; }
 }
 
-/* ---- hatched activity bar (top edge, N13) ----------------------------- */
+/* ---- hatched activity bar (top edge, active state) --------------------- */
 
 .hatched-bar {
   min-height: 3px;
@@ -241,7 +241,7 @@ button.segment:checked {
   color: var(--fg);
 }
 
-/* ---- mouse glyph (N8 contract change, filed by N10) -------------------- */
+/* ---- mouse glyph (Left / Right segments) -------------------------------- */
 
 .mouse-glyph {
   border: 1px solid var(--fg-muted);
@@ -429,13 +429,13 @@ switch:checked > slider {
 }
 
 /* Sentences stay fg-dim for AA contrast; the state colour lives in the
- * icon, border, and field (N14 audit). */
+ * icon, border, and field (contrast audit). */
 .inline-row.danger .inline-text,
 .inline-row.warn .inline-text {
   color: var(--fg-dim);
 }
 
-/* circled ! — N8 contract change filed by N11 */
+/* circled ! for the inline rows */
 .inline-row.danger .inline-icon {
   border: 1px solid var(--danger-32);
 }
@@ -549,7 +549,7 @@ button.primary-action.stop .primary-glyph {
   color: var(--fg-faint);
 }
 
-/* ---- locked (active) summaries, N13 ----------------------------------- */
+/* ---- locked (active) summaries ------------------------------------------ */
 
 .locked-summary {
   opacity: 0.55;

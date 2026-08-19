@@ -1,4 +1,4 @@
-//! Tier-2 spike (node N3): determine how peck receives a global toggle chord
+//! Exploration spike: determine how peck receives a global toggle chord
 //! on Hyprland, and whether shortcut conflicts can be detected truthfully.
 //!
 //! Throwaway by design — no production abstractions. Findings live in

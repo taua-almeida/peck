@@ -1,7 +1,8 @@
-//! The out-of-process release guardian (node N14, designed in ADR-001).
+//! The out-of-process release guardian (designed in _docs/adr-001).
 //!
 //! Hyprland does not release a button when the client that pressed it
-//! dies (verified live in N2), so in-process guarantees cannot survive
+//! dies (verified live in the pointer-emission spike), so in-process
+//! guarantees cannot survive
 //! SIGKILL. [`GuardedPointer`] wraps the real emitter and mirrors every
 //! press/release into a small child process over a pipe. If the pipe hits
 //! EOF while a button is still marked pressed — the app died uncleanly —

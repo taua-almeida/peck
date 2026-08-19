@@ -1,6 +1,6 @@
-//! peck's GTK4 UI as a library crate: the shell (N8) plus the card and
-//! widget modules later nodes add. The `peck` binary in `main.rs` is a
-//! thin launcher over this.
+//! peck's GTK4 UI as a library crate: the window shell, the cards, and
+//! the widgets. The `peck` binary in `main.rs` is a thin launcher over
+//! this.
 
 pub mod cards;
 pub mod menu;

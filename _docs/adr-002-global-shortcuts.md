@@ -1,7 +1,6 @@
 # ADR-002 — Global shortcuts on Hyprland
 
 - **Status:** accepted
-- **Node:** N3 (global shortcut spike)
 - **Date:** 2026-08-19
 - **Verified on:** Hyprland 0.56.2, xdg-desktop-portal 1.22.1,
   xdg-desktop-portal-hyprland 1.4.1, Arch Linux, live session
@@ -11,7 +10,7 @@
 Wayland has no client-side global key grab: something outside peck must own
 the chord and tell peck it was pressed. Two routes were tested live, plus
 the question the conflict UI hangs on: can an already-taken chord be
-*detected*, with its owner's name, so the red inline row in DESIGN.md tells
+*detected*, with its owner's name, so the red inline conflict row tells
 the truth?
 
 Both routes were exercised end-to-end with a D-Bus stub standing in for
@@ -38,14 +37,14 @@ Verified live:
   old one (re-apply verified: the user's original bind on this very chord
   was swapped out for the test and restored byte-for-byte).
 - Caveat: keyword-set binds are runtime state; a Hyprland config reload
-  drops them. The shortcut service (N5) must re-apply its bind on startup
+  drops them. The shortcut service must re-apply its bind on startup
   and when the compositor signals `configreloaded` on its event socket.
 
 ## Conflict detection — possible, and truthful
 
 Hyprland's IPC socket answers `j/binds` with every active bind as
 modmask + key + dispatcher + arg. Matching a candidate chord against that
-list gives exactly what DESIGN.md's red row needs. Live, on this machine,
+list gives exactly what the conflict row needs. Live, on this machine,
 the default chord is genuinely taken, and the spike reports:
 
 ```
@@ -55,8 +54,8 @@ CONFLICT: SUPER+SHIFT + C -> exec omarchy-launch-webapp "…"
 So the copy pattern `` `Super + Q` is already bound in Hyprland
 (`killactive`). `` is fully realizable: owner name = dispatcher + arg.
 Free chords report clean (verified with `SUPER+SHIFT+F9`, `SUPER+Q`).
-N5 must ignore peck's own bind when checking, and N11's recorder design
-stands as specified — **no design change needed**.
+The service ignores peck's own bind when checking, and the recorder
+design stands as specified.
 
 Modifier masks are X11-style bits (`SHIFT=1, CTRL=4, ALT=8, SUPER=64`);
 verified against live data (`SUPER+SHIFT` = 65, `SUPER+CTRL` = 68).
@@ -97,7 +96,7 @@ Route A does the same job with one moving part.
   IPC; re-apply on startup and on `configreloaded`.
 - **Delivery:** the bind `exec`s a session-bus call to a `Toggle` method
   peck exports. Owning the well-known bus name doubles as the
-  single-instance lock N14 needs.
+  single-instance lock.
 - **Conflict detection:** query `j/binds`, match modmask + key, present
   dispatcher + arg as the owner. Detection is possible; the Shortcuts
   card ships as designed.

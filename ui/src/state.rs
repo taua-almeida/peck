@@ -1,5 +1,5 @@
-//! Active-state choreography (node N13): the real click engine wired into
-//! the UI, with the four redundant cues from DESIGN.md — hatched top bar,
+//! Active-state choreography: the real click engine wired into the UI,
+//! with four redundant cues — hatched top bar,
 //! Active pill, relabelled primary button, and configuration cards
 //! collapsed to locked read-only summaries. The Timing card becomes a live
 //! readout while active. Exactly one pulse effect runs (the CSS owns it).
@@ -270,7 +270,7 @@ fn fill_action_summary(summary: &gtk::Box, config: &Config) {
     ));
 }
 
-/// The live readout DESIGN.md specifies: large mono interval, unit,
+/// The live readout shown while active: large mono interval, unit,
 /// clicks/sec, and what the run is doing.
 fn fill_timing_summary(summary: &gtk::Box, config: &Config) {
     match config.behaviour {

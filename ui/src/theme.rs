@@ -1,9 +1,9 @@
-//! Installs peck's single CSS provider (node N8).
+//! Installs peck's single CSS provider.
 //!
 //! `style.css` is the only source of colour, radius, spacing and motion
-//! tokens in the app. Later nodes style themselves with its classes and
-//! never load another provider (AGENTS.md, risk R3). A missing token is a
-//! contract change to N8, not a local addition.
+//! tokens in the app. Widgets style themselves with its classes and
+//! never load another provider; a missing token is added there, never
+//! locally.
 
 use gtk::gdk;
 use gtk4 as gtk;

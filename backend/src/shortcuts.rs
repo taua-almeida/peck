@@ -20,7 +20,7 @@ use peck_core::{ShortcutBinding, Shortcuts};
 /// output is the card copy, verbatim.
 #[derive(Debug, thiserror::Error)]
 pub enum ShortcutError {
-    /// DESIGN.md, red conflict row.
+    /// The shortcuts card's red conflict row.
     #[error(
         "`{chord}` is already bound in Hyprland (`{owner}`). Record another combo, or keep the previous one."
     )]

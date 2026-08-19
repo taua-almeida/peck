@@ -1,10 +1,10 @@
-//! Card 3 — Shortcuts (node N11): the Start / Stop recorder row, the
+//! The Shortcuts card: the Start / Stop recorder row, the
 //! advanced expander for separate Start and Stop chords, and the inline
 //! conflict / incomplete states. Errors never open a dialog or toast.
 //!
-//! Bindings go through the N5 `ShortcutService` against the live Hyprland
+//! Bindings go through the `ShortcutService` against the live Hyprland
 //! session; a triggered chord `exec`s a `gdbus` call into the running
-//! app's exported actions (ADR-002), so the previously working binding
+//! app's exported actions (_docs/adr-002), so the previously working binding
 //! stays bound until a valid capture replaces it.
 
 use std::cell::RefCell;

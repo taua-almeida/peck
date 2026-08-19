@@ -1,7 +1,6 @@
 # ADR-001 — Pointer emission mechanism
 
 - **Status:** accepted
-- **Node:** N2 (pointer emission spike)
 - **Date:** 2026-08-19
 - **Verified on:** Hyprland 0.56.2 (wlroots-derived, Aquamarine), Arch Linux,
   two 1920×1080 outputs, live session
@@ -16,7 +15,7 @@ a live session, using an alacritty window with xterm SGR mouse reporting
 app receives is logged as an escape sequence, so delivery is checked by
 reading a file, not by eyeballing.
 
-The evaluation is shaped by the project's worst failure mode (PLAN.md R2):
+The evaluation is shaped by the project's worst failure mode:
 a mouse button left physically pressed after a crash.
 
 ## Candidates
@@ -87,7 +86,8 @@ against `Instant`, per-tick lateness while actually emitting clicks:
 
 Because deadlines are absolute, lateness never accumulates: wall time
 matched ideal to under a millisecond over every run. Plain `thread::sleep`
-already beats N4's < 5 % drift gate at 10 ms by two orders of magnitude;
+already beats the engine's < 5 % drift budget at 10 ms by two orders of
+magnitude;
 the spin tail is only worth its CPU cost if 1 ms per-tick jitter ever
 matters, which for an autoclicker it does not.
 
@@ -101,7 +101,7 @@ keep the connection alive, release on stop.
 documented cost of `/dev/uinput` access (udev rule or `input` group) and a
 startup settling delay.
 
-## Consequence for N4 — the release guarantee
+## Consequence for the engine — the release guarantee
 
 The chosen protocol gives no free crash-safety, so the engine must build it:
 

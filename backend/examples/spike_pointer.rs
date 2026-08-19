@@ -1,4 +1,4 @@
-//! Tier-2 spike (node N2): prove a synthetic mouse press/release reaches a
+//! Exploration spike: prove a synthetic mouse press/release reaches a
 //! real application under Hyprland, and measure achievable timer accuracy.
 //!
 //! Throwaway by design — no production abstractions. Findings live in

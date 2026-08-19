@@ -1,5 +1,5 @@
-//! Card 1 — Click action (node N10): button and behaviour segmented rows
-//! plus the mode hint. Copy strings are DESIGN.md-exact.
+//! The Click action card: button and behaviour segmented rows plus the
+//! mode hint.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -94,7 +94,7 @@ pub fn build(card: &Card, config: &SharedConfig) {
     });
 }
 
-/// DESIGN.md hint copy; the button name follows the current selection.
+/// The hint copy; the button name follows the current selection.
 fn hint_copy(behaviour: Behaviour, button: MouseButton) -> String {
     let name = match button {
         MouseButton::Left => "left",

@@ -1,4 +1,4 @@
-//! Card content modules (nodes N10–N12) and the shared config handle they
+//! Card content modules and the shared config handle they
 //! bind to. This file is wiring scaffolding only; each card's behaviour
 //! lives in its own module.
 
@@ -14,7 +14,7 @@ use std::rc::Rc;
 use peck_core::Config;
 
 /// The one mutable [`Config`] the cards edit. Every `update` persists to
-/// disk (atomic, N6) and notifies subscribers so cards stay in sync
+/// disk (atomically) and notifies subscribers so cards stay in sync
 /// without referencing each other.
 #[derive(Clone)]
 pub struct SharedConfig {

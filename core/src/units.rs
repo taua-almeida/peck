@@ -186,7 +186,7 @@ mod tests {
 
     #[test]
     fn interval_readout_matches_design_example() {
-        // DESIGN.md: 100 ms shows `= 10 clicks / sec`.
+        // The canonical example: 100 ms is `= 10 clicks / sec`.
         assert_eq!(Interval::from_millis(100).clicks_per_sec(), 10.0);
         assert_eq!(Interval::from_clicks_per_sec(10.0).as_millis(), 100);
     }
@@ -254,7 +254,7 @@ mod tests {
         assert_eq!(Duration::from_value(1.0, Unit::Millis).as_millis(), 1);
         assert_eq!(Duration::from_value(1.0, Unit::Secs).as_millis(), 1000);
         assert_eq!(Duration::from_value(1.0, Unit::Mins).as_millis(), 60_000);
-        // DESIGN.md example: 2 min 30 s.
+        // 2 min 30 s.
         assert_eq!(Duration::from_value(2.5, Unit::Mins).as_millis(), 150_000);
         assert_eq!(Duration::from_millis(150_000).value_in(Unit::Mins), 2.5);
         assert_eq!(Duration::from_millis(1500).value_in(Unit::Secs), 1.5);

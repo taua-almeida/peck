@@ -1,4 +1,4 @@
-//! The key-chip recorder widget (node N11): one row of
+//! The key-chip recorder widget: one row of
 //! `label · chip field · Record`, with capture, conflict (red) and
 //! incomplete (amber) states rendered inline below the row — never a
 //! dialog, never a toast.

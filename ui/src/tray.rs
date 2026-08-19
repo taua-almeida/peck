@@ -1,10 +1,11 @@
-//! StatusNotifierItem for Waybar's tray module (node N9), via ksni.
+//! StatusNotifierItem for Waybar's tray module, via ksni.
 //!
 //! The tray is a pure view plus an event source: clicks are forwarded to
 //! the GTK side through the `on_event` callback (invoked on the ksni
 //! service thread — marshal to the main loop before touching widgets),
 //! and state flows back in through [`Tray::set_state`]. Icons are embedded
-//! ARGB pixmaps decoded from the N7 assets, so the tray works before the
+//! ARGB pixmaps decoded from the bundled assets, so the tray works before
+//! the
 //! hicolor theme is installed system-wide.
 
 use std::cell::Cell;
@@ -17,7 +18,7 @@ use ksni::blocking::TrayMethods;
 use peck_core::{Interval, RunState};
 
 /// What the user did on the tray item. The right-click menu mirrors the
-/// window's overflow menu (finalised by node N12).
+/// window's overflow menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayEvent {
     /// Left click: start/stop clicking.
@@ -137,7 +138,7 @@ impl Tray {
     }
 }
 
-/// DESIGN.md tooltip copy: `peck — Active · 100 ms`.
+/// Tooltip copy: `peck — Active · 100 ms`.
 fn tooltip_for(state: RunState, interval: Option<Interval>) -> String {
     match (state, interval) {
         (RunState::Idle, _) => "peck — Idle".to_owned(),
@@ -192,7 +193,7 @@ fn decode_icon(bytes: &'static [u8]) -> Option<ksni::Icon> {
 }
 
 /// Close-to-tray: when `enabled`, closing the window hides it instead of
-/// quitting. Node N12 binds `enabled` to the Tray card switch.
+/// quitting. The Tray card switch drives `enabled`.
 pub fn wire_close_to_tray(window: &gtk::ApplicationWindow, enabled: Rc<Cell<bool>>) {
     window.connect_close_request(move |window| {
         if enabled.get() {

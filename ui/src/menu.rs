@@ -1,11 +1,11 @@
-//! The header overflow menu (node N12): About and quit-vs-hide only.
-//! The tray's right-click menu (N9) mirrors these entries.
+//! The header overflow menu: About and quit-vs-hide only. The tray's
+//! right-click menu mirrors these entries.
 
 use gtk::prelude::*;
 use gtk4 as gtk;
 
 /// Attaches the ⋮ menu and registers the `about` and `hide` app actions
-/// (`quit` already exists from N11).
+/// (`quit` is registered in `main`).
 pub fn install(
     app: &gtk::Application,
     window: &gtk::ApplicationWindow,

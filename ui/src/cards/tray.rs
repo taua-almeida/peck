@@ -1,5 +1,5 @@
-//! Card 4 — Tray (node N12): three switch rows bound to config with
-//! immediate effect — no Apply button, no restart. Copy is DESIGN.md-exact.
+//! The Tray card: three switch rows bound to config with immediate
+//! effect — no Apply button, no restart.
 
 use std::cell::Cell;
 use std::rc::Rc;

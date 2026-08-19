@@ -39,7 +39,7 @@ pub enum RunState {
 
 /// Global-shortcut configuration, held as canonical chord strings
 /// (`Super + Shift + C`). Parsing, validation, and conflict detection belong
-/// to the [`crate::Shortcuts`] implementation (node N5).
+/// to the [`crate::Shortcuts`] implementation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ShortcutBinding {
     /// One chord toggles between start and stop.
@@ -56,7 +56,7 @@ impl Default for ShortcutBinding {
     }
 }
 
-/// Tray behaviour switches (DESIGN.md, card 4).
+/// Tray behaviour switches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TrayConfig {
     pub show_icon: bool,

@@ -1,14 +1,13 @@
-//! The 440 px window shell (node N8): header, card scaffolding, footer.
+//! The 440 px window shell: header, card scaffolding, footer.
 //!
-//! Card *contents* belong to later nodes; this module only provides the
-//! frames and exposes mounting points through [`Shell`] so those nodes
-//! never edit this file.
+//! Card *contents* live in the `cards` modules; this module provides the
+//! frames and exposes mounting points through [`Shell`].
 
 use gtk::prelude::*;
 use gtk4 as gtk;
 
-/// One card frame with its title row and empty body, ready for a later
-/// node to fill.
+/// One card frame with its title row and empty body, ready for a card
+/// module to fill.
 pub struct Card {
     pub frame: gtk::Frame,
     pub title_row: gtk::Box,
@@ -16,7 +15,7 @@ pub struct Card {
     pub body: gtk::Box,
 }
 
-/// Every widget a later node needs to reach.
+/// Every widget the rest of the app needs to reach.
 pub struct Shell {
     pub window: gtk::ApplicationWindow,
     pub hatched_bar: gtk::Box,
@@ -34,7 +33,7 @@ pub struct Shell {
     pub shortcut_hint: gtk::Label,
 }
 
-/// Builds the shell for `app`. Copy strings are DESIGN.md-exact.
+/// Builds the shell for `app`.
 pub fn build(app: &gtk::Application) -> Shell {
     let window = gtk::ApplicationWindow::builder()
         .application(app)
@@ -95,7 +94,7 @@ pub fn build(app: &gtk::Application) -> Shell {
     handle.set_child(Some(&header));
     window.set_titlebar(Some(&handle));
 
-    // -- content: four card frames, bodies filled by later nodes ---------
+    // -- content: four card frames, bodies filled by the cards modules ----
     let content = gtk::Box::new(gtk::Orientation::Vertical, 10);
     content.add_css_class("content");
 

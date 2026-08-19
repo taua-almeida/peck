@@ -1,9 +1,6 @@
-//! peck — a personal autoclicker for Wayland. GTK4 entry point.
-//!
-//! Owned by node N8; later nodes were granted the minimal wiring here:
-//! N9 the tray runtime, N10 the card mounting, N11 the shortcuts card,
-//! app actions, and shutdown cleanup, N12 the overflow menu and tray-card
-//! hooks, N13 the engine controller and signal-release installation.
+//! peck — a personal autoclicker for Wayland. GTK4 entry point: builds
+//! the shell, mounts the cards, and wires the tray runtime, overflow
+//! menu, engine controller, app actions, and signal handling.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -15,7 +12,7 @@ use peck_ui::cards::tray::TrayHooks;
 use peck_ui::{cards, menu, state, theme, tray, window};
 
 fn main() -> gtk::glib::ExitCode {
-    // Guardian child mode: never touches GTK (N14, ADR-001).
+    // Guardian child mode: never touches GTK (see _docs/adr-001).
     if std::env::args().any(|arg| arg == peck_backend::GUARDIAN_ARG) {
         peck_backend::guardian_main();
     }
@@ -69,7 +66,7 @@ fn main() -> gtk::glib::ExitCode {
         }
         app.add_action(&quit_action);
 
-        // App actions: the targets of the Hyprland binds (N11/ADR-002).
+        // App actions: the targets of the Hyprland binds (_docs/adr-002).
         for name in ["toggle", "start", "stop"] {
             let action = gtk::gio::SimpleAction::new(name, None);
             let controller = Rc::clone(&controller);
@@ -82,7 +79,7 @@ fn main() -> gtk::glib::ExitCode {
         }
 
         // Tray runtime: spawn/drop on demand so the Show-tray-icon switch
-        // works with no restart (N12).
+        // works with no restart.
         let spawn_tray: Rc<dyn Fn() -> bool> = Rc::new({
             let tray_slot = Rc::clone(&tray_slot);
             let window = shell.window.clone();
